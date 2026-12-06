@@ -29,6 +29,10 @@ public class StockFlowApiFactory : WebApplicationFactory<Program>
 
     public Mock<IReportService> ReportServiceMock { get; } = new();
 
+    public Mock<IAuthService> AuthServiceMock { get; } = new();
+    
+    public Mock<IUserService> UserServiceMock { get; } = new();
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
@@ -55,7 +59,8 @@ public class StockFlowApiFactory : WebApplicationFactory<Program>
             services.RemoveAll<ISalesOrderService>();
             services.RemoveAll<IPurchaseOrderService>();
             services.RemoveAll<IReportService>();
-
+            services.RemoveAll<IAuthService>();
+            services.RemoveAll<IUserService>();
 
             services.AddSingleton(ProductServiceMock.Object);
             services.AddSingleton(CategoryServiceMock.Object);
@@ -66,6 +71,11 @@ public class StockFlowApiFactory : WebApplicationFactory<Program>
             services.AddSingleton(SalesOrderServiceMock.Object);
             services.AddSingleton(PurchaseOrderServiceMock.Object);
             services.AddSingleton(ReportServiceMock.Object);
+            services.AddSingleton(AuthServiceMock.Object);
+            services.AddSingleton(UserServiceMock.Object);
+
+
+            services.AddTestAuthentication();
         });
     }
 }

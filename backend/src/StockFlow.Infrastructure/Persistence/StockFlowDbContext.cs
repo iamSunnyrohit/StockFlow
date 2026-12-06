@@ -1,9 +1,14 @@
+using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using StockFlow.Domain.Entities;
+using StockFlow.Infrastructure.Identity;
 
 namespace StockFlow.Infrastructure.Persistence;
 
-public class StockFlowDbContext : DbContext
+public class StockFlowDbContext
+    : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>
 {
     public StockFlowDbContext(
         DbContextOptions<StockFlowDbContext> options)
@@ -40,5 +45,27 @@ public class StockFlowDbContext : DbContext
 
         modelBuilder.ApplyConfigurationsFromAssembly(
             typeof(StockFlowDbContext).Assembly);
+
+        modelBuilder.Entity<ApplicationUser>()
+            .Property(x => x.FullName)
+            .IsRequired()
+            .HasMaxLength(150);
+
+        // Match the snake_case table names used everywhere else:
+        // AspNetUsers -> users, AspNetUserRoles -> user_roles, and so on.
+        foreach (var entityType in modelBuilder.Model.GetEntityTypes())
+        {
+            var tableName = entityType.GetTableName();
+
+            if (tableName is not null
+                && tableName.StartsWith("AspNet", StringComparison.Ordinal))
+            {
+                var name = tableName["AspNet".Length..];
+
+                entityType.SetTableName(
+                    Regex.Replace(name, "(?<!^)([A-Z])", "_$1")
+                        .ToLowerInvariant());
+            }
+        }
     }
 }
